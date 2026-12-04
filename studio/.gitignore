@@ -2,3 +2,4 @@ node_modules
 export
 export-tmp
 .env
+dist
