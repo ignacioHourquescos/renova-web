@@ -66,7 +66,7 @@ function placeExport(pages) {
     copyDir(assetsFrom, path.join(root, "assets"));
     paths.push("assets");
   }
-  for (const file of ["views/js/landing-live.js", "views/js/firebase-landings-config.js"]) {
+  for (const file of ["views/js/landing-live.js", "views/js/firebase-landings-config.js", "views/js/sales-tracking-config.js", "views/js/sales-tracking.js"]) {
     if (fs.existsSync(path.join(root, file))) paths.push(file);
   }
   return paths;

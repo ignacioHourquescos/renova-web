@@ -9,7 +9,7 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 let cloudReady = false;
 let syncing = null;
 
-async function api(method, resource, body) {
+export async function api(method, resource, body) {
   const token = await accessToken();
   const url = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/${resource}`;
   let response;
@@ -55,7 +55,7 @@ function encodeValue(value) {
   return { stringValue: String(value) };
 }
 
-function encodeFields(data) {
+export function encodeFields(data) {
   const fields = {};
   for (const [key, value] of Object.entries(data || {})) {
     if (value === undefined) continue;
@@ -82,7 +82,7 @@ function decodeValue(value) {
   return null;
 }
 
-function decodeFields(fields) {
+export function decodeFields(fields) {
   const data = {};
   for (const [key, value] of Object.entries(fields || {})) data[key] = decodeValue(value);
   return data;
