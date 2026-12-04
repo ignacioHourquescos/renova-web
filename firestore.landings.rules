@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Textos públicos de las landings. La web solo lee. El estudio escribe con la cuenta de Firebase.
+    match /landings/{slug} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /site/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Contadores por landing. La web solo puede sumar 1 a visits o a wppClicks.
+    // Publicar este archivo en las reglas del proyecto renova-landing (consola de Firebase).
+    // El archivo del repo no se aplica solo. Sin publicarlo, los contadores quedan en 0.
+    match /landings_statistics_dev/{slug} {
+      allow read, create, delete: if false;
+      allow update: if slug.matches("^[a-z0-9]+(?:-[a-z0-9]+)*$")
+        && (
+          (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['visits'])
+            && request.resource.data.visits == resource.data.visits + 1
+          ) || (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['wppClicks'])
+            && request.resource.data.wppClicks == resource.data.wppClicks + 1
+          )
+        );
+    }
+    match /sales_leads/{reference} {
+      allow create: if reference.matches('RN-[A-F0-9]{24}')
+        && request.resource.data.keys().hasAll(['reference', 'landing', 'status', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['reference', 'landing', 'status', 'createdAt',
+          'gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'clickCapturedAt'])
+        && request.resource.data.reference == reference
+        && request.resource.data.landing == 'distribuidor-de-aceites-lubricantes'
+        && request.resource.data.status == 'clic_whatsapp'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.get('gclid', '') is string
+        && request.resource.data.get('gclid', '').size() <= 300
+        && request.resource.data.get('gbraid', '') is string
+        && request.resource.data.get('gbraid', '').size() <= 300
+        && request.resource.data.get('wbraid', '') is string
+        && request.resource.data.get('wbraid', '').size() <= 300
+        && request.resource.data.get('utm_source', '') is string
+        && request.resource.data.get('utm_source', '').size() <= 300
+        && request.resource.data.get('utm_medium', '') is string
+        && request.resource.data.get('utm_medium', '').size() <= 300
+        && request.resource.data.get('utm_campaign', '') is string
+        && request.resource.data.get('utm_campaign', '').size() <= 300
+        && request.resource.data.get('clickCapturedAt', '') is string
+        && request.resource.data.get('clickCapturedAt', '').size() <= 30;
+      // El editor usa la identidad IAM existente de Firebase CLI en su servidor local.
+      // La clave pública del navegador nunca puede leer ni modificar consultas.
+      allow read, update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

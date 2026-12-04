@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { assertLocalSalesRequest, readSales, updateSale, exportSales } from "./sales.js";
 import path from "node:path";
 import { ContentError, clientAssetName, landingClients, sectionOrder, sectionVisible } from "../shared/content.js";
 import { resolveDestacados } from "../shared/destacados.js";
@@ -240,6 +241,25 @@ async function handle(server, req, res) {
   const url = new URL(req.url || "/", "http://localhost");
   const pathname = url.pathname.replace(/\/$/, "") || "/";
   const method = req.method || "GET";
+
+  if (pathname === "/api/sales" || pathname.startsWith("/api/sales/")) {
+    assertLocalSalesRequest(req);
+    res.setHeader("cache-control", "no-store");
+    if (method === "GET" && pathname === "/api/sales/export") {
+      send(res, 200, await exportSales());
+      return true;
+    }
+    if (method === "GET" && pathname === "/api/sales") {
+      send(res, 200, { leads: await readSales(url.searchParams.get("reference") || "") });
+      return true;
+    }
+    if (method === "PUT" && /^\/api\/sales\/RN-[A-F0-9]{24}$/.test(pathname)) {
+      send(res, 200, { lead: await updateSale(pathname.split("/").pop(), await readJson(req)) });
+      return true;
+    }
+    send(res, 405, { error: "Operación no disponible" });
+    return true;
+  }
 
   if ((method === "GET" || method === "HEAD") && (pathname === "/export" || pathname.startsWith("/export/"))) {
     sendExport(req, res);

@@ -74,6 +74,8 @@ ${body}
 ${clicks}
 <script src="/views/js/firebase-landings-config.js"></script>
 <script src="/views/js/landing-live.js"></script>
+<script src="/views/js/sales-tracking-config.js"></script>
+<script src="/views/js/sales-tracking.js"></script>
 </body>
 </html>
 `;
@@ -196,6 +198,10 @@ export async function exportSite(renderBody, renderAlta, renderFaq) {
   const out = path.join(studioRoot, "export");
   fs.rmSync(tmp, { recursive: true, force: true });
   fs.mkdirSync(path.join(tmp, "assets"), { recursive: true });
+  fs.mkdirSync(path.join(tmp, "views", "js"), { recursive: true });
+  for (const file of ["firebase-landings-config.js", "landing-live.js", "sales-tracking-config.js", "sales-tracking.js"]) {
+    fs.copyFileSync(path.resolve(studioRoot, "..", "views", "js", file), path.join(tmp, "views", "js", file));
+  }
   fs.copyFileSync(
     path.join(studioRoot, "src", "hero.css"),
     path.join(tmp, "hero.css")

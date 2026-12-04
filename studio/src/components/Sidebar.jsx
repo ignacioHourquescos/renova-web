@@ -78,6 +78,7 @@ export function Sidebar() {
             </svg>
           </NavLink>
           <div className="topbar__links">
+            <NavLink className="topbar__item" to="/ventas">Consultas y ventas</NavLink>
             {landings.map((landing) => (
               <NavLink
                 key={landing.slug}

@@ -5,6 +5,7 @@ import { FaqPage } from "./pages/FaqPage.jsx";
 import { LandingEditor } from "./pages/LandingEditor.jsx";
 import { LandingList } from "./pages/LandingList.jsx";
 import { TermsPage } from "./pages/TermsPage.jsx";
+import { SalesPage } from "./pages/SalesPage.jsx";
 
 export function App() {
   return (
@@ -12,6 +13,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/landings" replace />} />
         <Route element={<Sidebar />}>
+          <Route path="/ventas" element={<SalesPage />} />
           <Route path="/landings" element={<LandingList />} />
           <Route path="/landings/:slug" element={<LandingEditor />} />
           <Route path="/landings/:slug/preguntas" element={<FaqPage />} />
