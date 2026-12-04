@@ -1,2 +1,3 @@
 # firebase-config.js ya no está en .gitignore para que se despliegue en producción.
 # Las credenciales de Firebase (apiKey, etc.) son públicas por diseño en apps web.
+/.npm-cache/
